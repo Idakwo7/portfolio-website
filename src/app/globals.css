@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #05060a;
+  --color-ink-soft: #0b0d14;
+  --color-surface: #10131d;
+  --color-line: #1e2233;
+  --color-mute: #8a91a8;
+  --color-chalk: #e8ecf7;
+
+  --color-neon: #4cf0ff;
+  --color-violet: #9b6bff;
+  --color-pink: #ff5fa2;
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-ink);
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-chalk);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Lenis drives scroll from JS; it needs the native smooth behaviour off. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+::selection {
+  background: var(--color-neon);
+  color: var(--color-ink);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-ink);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-line);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-neon);
+}
+
+/* Launcher card drift. Each card supplies its own amplitude, period and phase
+   through custom properties, so one keyframe set covers all of them. Driven by
+   CSS rather than JS so that hovering can pause it in place via
+   animation-play-state and resume from exactly where it stopped. */
+@keyframes card-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(var(--fx, 0px), calc(var(--fy, 0px) * -1), 0);
+  }
+  50% {
+    transform: translate3d(0, 0, 0);
+  }
+  75% {
+    transform: translate3d(calc(var(--fx, 0px) * -1), calc(var(--fy, 0px) * 0.6), 0);
+  }
+}
+
+.card-float {
+  animation-name: card-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@utility text-gradient {
+  /* Ends on a light violet rather than the saturated one — the deep tone was
+     too low-contrast against the near-black background to read comfortably. */
+  background-image: linear-gradient(
+    100deg,
+    var(--color-chalk) 0%,
+    var(--color-neon) 45%,
+    #c4aeff 100%
+  );
+  background-clip: text;
+  color: transparent;
+}
+
+/* The faint blueprint grid that sits behind the whole page. */
+@utility grid-bg {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--color-line) 60%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-line) 60%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+@utility glow-ring {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-neon) 25%, transparent),
+    0 0 40px -12px color-mix(in srgb, var(--color-neon) 55%, transparent);
+}
+
+/* Hide the OS cursor only where the custom one actually renders. */
+@media (min-width: 1024px) and (pointer: fine) {
+  body[data-custom-cursor="on"],
+  body[data-custom-cursor="on"] * {
+    cursor: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

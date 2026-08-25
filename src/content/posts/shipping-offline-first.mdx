@@ -1,0 +1,26 @@
+---
+title: "Shipping offline-first when the network is a maybe"
+summary: "What I learned building a bookkeeping app for users whose connectivity drops for hours at a time."
+date: "2026-05-14"
+tags: ["architecture", "offline", "sync"]
+---
+
+Most "offline support" is a cache with good PR. It works until a user edits the same record on two devices, and then it quietly picks a winner and loses someone's work.
+
+## Write locally, always
+
+The rule that made everything else fall into place: the UI never waits on the network. Every mutation is written to IndexedDB first and the interface updates from local state. The server sync is a background concern, not part of the interaction.
+
+This inverts the usual flow. Instead of *request → response → render*, you get *render → enqueue → reconcile*.
+
+## Conflicts are a product decision
+
+The hard part was never the transport. It was deciding what "correct" means when two edits disagree. Last-write-wins is easy to implement and quietly destructive.
+
+What worked was attaching a per-entry vector clock and treating a genuine conflict as a thing the user sees rather than something the sync layer resolves silently. Most conflicts turned out to be non-overlapping field edits that merged cleanly, and the remainder were rare enough that a prompt was acceptable.
+
+## Invariants belong in the database
+
+With writes happening optimistically on the client, the client cannot be the thing that guarantees the books balance. Those constraints moved into the database as check constraints and triggers, so a bad sync fails loudly at the boundary instead of corrupting the ledger.
+
+If a rule matters, encode it where it cannot be bypassed.

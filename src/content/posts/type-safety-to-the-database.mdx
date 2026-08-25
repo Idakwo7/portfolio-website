@@ -1,0 +1,22 @@
+---
+title: "Type safety that reaches the database"
+summary: "Generated types are only useful if nothing between the column and the component can lie about them."
+date: "2026-03-02"
+tags: ["typescript", "postgres", "dx"]
+---
+
+A lot of codebases claim end-to-end type safety and mean "we ran a generator once." The types are real, but there is usually a hand-written `as` somewhere in the data layer where the guarantee quietly dies.
+
+## Find the cast
+
+The fastest audit I know: grep for `as ` in your data access code. Every cast is a place where you told the compiler to stop checking and trust you. Some of them are load-bearing. Most are papering over a schema mismatch nobody wanted to fix.
+
+## One source of truth, derived everywhere
+
+The pattern that holds up is deriving everything from the schema rather than declaring it in parallel. The migration, the query builder types, the validation and the form all come from one definition. When a column changes type, the failure surfaces at compile time in every place that touched it — which is exactly what you wanted.
+
+## Validate at the edges
+
+Types vanish at runtime. Anything crossing a boundary you do not control — request bodies, third-party webhooks, environment variables — needs a runtime schema check, not a type assertion.
+
+Inside the boundary, trust the types. At the boundary, verify.
